@@ -1,4 +1,5 @@
 import java.io.File;
+import java.io.IOException;
 import java.util.Scanner;
 import java.util.Set;
 import java.util.HashSet;
@@ -25,14 +26,16 @@ public class Main {
                 continue;
             }
 
-            String[] parts = input.split(" ", 2);
+            String[] parts = input.split("\\s+");
             String command = parts[0];
 
             switch (command) {
 
                 case "echo":
                     if (parts.length > 1) {
-                        System.out.println(parts[1]);
+                        System.out.println(
+                                input.substring(5)
+                        );
                     } else {
                         System.out.println();
                     }
@@ -49,7 +52,7 @@ public class Main {
                     break;
 
                 default:
-                    System.out.println(command + ": command not found");
+                    runExternal(parts, command);
             }
         }
     }
@@ -61,33 +64,81 @@ public class Main {
             return;
         }
 
+        File executable = findExecutable(cmd);
+
+        if (executable != null) {
+            System.out.println(
+                    cmd + " is " +
+                    executable.getAbsolutePath()
+            );
+        } else {
+            System.out.println(cmd + ": not found");
+        }
+    }
+
+    private static File findExecutable(String command) {
+
         String path = System.getenv("PATH");
 
-        if (path != null) {
+        if (path == null) {
+            return null;
+        }
 
-            String[] directories = path.split(
-                    java.util.regex.Pattern.quote(
-                            File.pathSeparator
-                    )
-            );
+        String[] directories =
+                path.split(
+                        java.util.regex.Pattern.quote(
+                                File.pathSeparator
+                        )
+                );
 
-            for (String dir : directories) {
+        for (String dir : directories) {
 
-                File file = new File(dir, cmd);
+            File file = new File(dir, command);
 
-                if (file.exists()
-                        && file.isFile()
-                        && file.canExecute()) {
+            if (file.exists()
+                    && file.isFile()
+                    && file.canExecute()) {
 
-                    System.out.println(
-                            cmd + " is " +
-                            file.getAbsolutePath()
-                    );
-                    return;
-                }
+                return file;
             }
         }
 
-        System.out.println(cmd + ": not found");
+        return null;
+    }
+
+    private static void runExternal(
+            String[] commandParts,
+            String command
+    ) {
+
+        File executable = findExecutable(command);
+
+        if (executable == null) {
+            System.out.println(
+                    command + ": command not found"
+            );
+            return;
+        }
+
+        try {
+
+            commandParts[0] =
+                    executable.getAbsolutePath();
+
+            ProcessBuilder pb =
+                    new ProcessBuilder(commandParts);
+
+            pb.inheritIO();
+
+            Process process = pb.start();
+
+            process.waitFor();
+
+        } catch (
+                IOException |
+                InterruptedException e
+        ) {
+            e.printStackTrace();
+        }
     }
 }
