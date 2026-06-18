@@ -73,18 +73,39 @@ public class Main {
 
     File target;
 
-    if (path.startsWith("/")) {
+    if (path.equals("~")) {
+
+        String home = System.getenv("HOME");
+
+        if (home == null) {
+            System.out.println(
+                    "cd: " + path +
+                    ": No such file or directory"
+            );
+            return;
+        }
+
+        target = new File(home);
+
+    } else if (path.startsWith("/")) {
+
         target = new File(path);
+
     } else {
+
         target = new File(currentDirectory, path);
     }
 
     try {
+
         target = target.getCanonicalFile();
 
         if (target.exists() && target.isDirectory()) {
+
             currentDirectory = target;
+
         } else {
+
             System.out.println(
                     "cd: " + path +
                     ": No such file or directory"
@@ -92,6 +113,7 @@ public class Main {
         }
 
     } catch (Exception e) {
+
         System.out.println(
                 "cd: " + path +
                 ": No such file or directory"
