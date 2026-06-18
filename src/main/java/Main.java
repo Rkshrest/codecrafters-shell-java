@@ -1,5 +1,4 @@
 import java.io.File;
-import java.io.IOException;
 import java.util.Scanner;
 import java.util.Set;
 import java.util.HashSet;
@@ -33,9 +32,7 @@ public class Main {
 
                 case "echo":
                     if (parts.length > 1) {
-                        System.out.println(
-                                input.substring(5)
-                        );
+                        System.out.println(input.substring(5));
                     } else {
                         System.out.println();
                     }
@@ -67,10 +64,7 @@ public class Main {
         File executable = findExecutable(cmd);
 
         if (executable != null) {
-            System.out.println(
-                    cmd + " is " +
-                    executable.getAbsolutePath()
-            );
+            System.out.println(cmd + " is " + executable.getAbsolutePath());
         } else {
             System.out.println(cmd + ": not found");
         }
@@ -114,16 +108,11 @@ public class Main {
         File executable = findExecutable(command);
 
         if (executable == null) {
-            System.out.println(
-                    command + ": command not found"
-            );
+            System.out.println(command + ": command not found");
             return;
         }
 
         try {
-
-            commandParts[0] =
-                    executable.getAbsolutePath();
 
             ProcessBuilder pb =
                     new ProcessBuilder(commandParts);
@@ -134,10 +123,7 @@ public class Main {
 
             process.waitFor();
 
-        } catch (
-                IOException |
-                InterruptedException e
-        ) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
