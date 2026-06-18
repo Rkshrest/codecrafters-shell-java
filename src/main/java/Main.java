@@ -8,7 +8,7 @@ public class Main {
 
     private static final Set<String> BUILTINS =
             new HashSet<String>(
-                    Arrays.asList("echo", "exit", "type")
+                    Arrays.asList("echo", "exit", "type", "pwd")
             );
 
     public static void main(String[] args) {
@@ -31,7 +31,7 @@ public class Main {
             switch (command) {
 
                 case "echo":
-                    if (parts.length > 1) {
+                    if (input.length() > 5) {
                         System.out.println(input.substring(5));
                     } else {
                         System.out.println();
@@ -40,6 +40,10 @@ public class Main {
 
                 case "exit":
                     System.exit(0);
+                    break;
+
+                case "pwd":
+                    System.out.println(System.getProperty("user.dir"));
                     break;
 
                 case "type":
@@ -64,7 +68,10 @@ public class Main {
         File executable = findExecutable(cmd);
 
         if (executable != null) {
-            System.out.println(cmd + " is " + executable.getAbsolutePath());
+            System.out.println(
+                    cmd + " is " +
+                    executable.getAbsolutePath()
+            );
         } else {
             System.out.println(cmd + ": not found");
         }
@@ -108,7 +115,9 @@ public class Main {
         File executable = findExecutable(command);
 
         if (executable == null) {
-            System.out.println(command + ": command not found");
+            System.out.println(
+                    command + ": command not found"
+            );
             return;
         }
 
