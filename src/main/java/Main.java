@@ -1,3 +1,4 @@
+import java.io.File;
 import java.util.Scanner;
 import java.util.Set;
 import java.util.HashSet;
@@ -43,13 +44,7 @@ public class Main {
 
                 case "type":
                     if (parts.length > 1) {
-                        String target = parts[1];
-
-                        if (BUILTINS.contains(target)) {
-                            System.out.println(target + " is a shell builtin");
-                        } else {
-                            System.out.println(target + ": not found");
-                        }
+                        handleType(parts[1]);
                     }
                     break;
 
@@ -57,5 +52,42 @@ public class Main {
                     System.out.println(command + ": command not found");
             }
         }
+    }
+
+    private static void handleType(String cmd) {
+
+        if (BUILTINS.contains(cmd)) {
+            System.out.println(cmd + " is a shell builtin");
+            return;
+        }
+
+        String path = System.getenv("PATH");
+
+        if (path != null) {
+
+            String[] directories = path.split(
+                    java.util.regex.Pattern.quote(
+                            File.pathSeparator
+                    )
+            );
+
+            for (String dir : directories) {
+
+                File file = new File(dir, cmd);
+
+                if (file.exists()
+                        && file.isFile()
+                        && file.canExecute()) {
+
+                    System.out.println(
+                            cmd + " is " +
+                            file.getAbsolutePath()
+                    );
+                    return;
+                }
+            }
+        }
+
+        System.out.println(cmd + ": not found");
     }
 }
