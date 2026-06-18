@@ -71,17 +71,33 @@ public class Main {
 
     private static void changeDirectory(String path) {
 
-        File target = new File(path);
+    File target;
+
+    if (path.startsWith("/")) {
+        target = new File(path);
+    } else {
+        target = new File(currentDirectory, path);
+    }
+
+    try {
+        target = target.getCanonicalFile();
 
         if (target.exists() && target.isDirectory()) {
-            currentDirectory = target.getAbsoluteFile();
+            currentDirectory = target;
         } else {
             System.out.println(
                     "cd: " + path +
                     ": No such file or directory"
             );
         }
+
+    } catch (Exception e) {
+        System.out.println(
+                "cd: " + path +
+                ": No such file or directory"
+        );
     }
+}
 
     private static void handleType(String cmd) {
 
