@@ -292,19 +292,10 @@ public class Main {
 
     try {
 
-        List<String> processCommand =
-                new ArrayList<>();
-
-        processCommand.add(
-                executable.getAbsolutePath()
-        );
-
-        for (int i = 1; i < commandParts.length; i++) {
-            processCommand.add(commandParts[i]);
-        }
-
         ProcessBuilder pb =
-                new ProcessBuilder(processCommand);
+                new ProcessBuilder(
+                        Arrays.asList(commandParts)
+                );
 
         pb.directory(currentDirectory);
 
