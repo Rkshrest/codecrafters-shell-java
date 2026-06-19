@@ -94,7 +94,43 @@ public class Main {
 
         char c = input.charAt(i);
 
-        if (!inSingleQuotes && !inDoubleQuotes && c == '\\') {
+        if (inDoubleQuotes) {
+
+            if (c == '\\' && i + 1 < input.length()) {
+
+                char next = input.charAt(i + 1);
+
+                if (next == '"' || next == '\\') {
+                    current.append(next);
+                    i++;
+                    continue;
+                }
+
+                current.append('\\');
+                continue;
+            }
+
+            if (c == '"') {
+                inDoubleQuotes = false;
+                continue;
+            }
+
+            current.append(c);
+            continue;
+        }
+
+        if (inSingleQuotes) {
+
+            if (c == '\'') {
+                inSingleQuotes = false;
+                continue;
+            }
+
+            current.append(c);
+            continue;
+        }
+
+        if (c == '\\') {
 
             if (i + 1 < input.length()) {
                 current.append(input.charAt(i + 1));
@@ -104,29 +140,27 @@ public class Main {
             continue;
         }
 
-        if (c == '\'' && !inDoubleQuotes) {
-            inSingleQuotes = !inSingleQuotes;
+        if (c == '\'') {
+            inSingleQuotes = true;
             continue;
         }
 
-        if (c == '"' && !inSingleQuotes) {
-            inDoubleQuotes = !inDoubleQuotes;
+        if (c == '"') {
+            inDoubleQuotes = true;
             continue;
         }
 
-        if (Character.isWhitespace(c)
-                && !inSingleQuotes
-                && !inDoubleQuotes) {
+        if (Character.isWhitespace(c)) {
 
             if (current.length() > 0) {
                 tokens.add(current.toString());
                 current.setLength(0);
             }
 
-        } else {
-
-            current.append(c);
+            continue;
         }
+
+        current.append(c);
     }
 
     if (current.length() > 0) {
