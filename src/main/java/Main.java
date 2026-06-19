@@ -4,6 +4,7 @@ import java.io.PrintStream;
 import java.util.*;
 
 public class Main {
+    private static int nextJobId = 1;
 
     private static final Set<String> BUILTINS =
             new HashSet<String>(
@@ -33,6 +34,18 @@ boolean appendOutput = false;
 boolean appendError = false;
 
             String[] parts = parseCommand(input);
+            boolean background = false;
+
+if (parts.length > 0 &&
+        parts[parts.length - 1].equals("&")) {
+
+    background = true;
+
+    parts = Arrays.copyOf(
+            parts,
+            parts.length - 1
+    );
+}
 
             for (int i = 0; i < parts.length - 1; i++) {
 
@@ -156,7 +169,8 @@ if (errorRedirectFile != null) {
         redirectFile,
         errorRedirectFile,
         appendOutput,
-        appendError
+        appendError,
+        background
 );
             }
         }
@@ -361,7 +375,8 @@ if (errorRedirectFile != null) {
         String redirectFile,
         String errorRedirectFile,
         boolean appendOutput,
-        boolean appendError
+        boolean appendError,
+        boolean background
 ) {
 
     File executable = findExecutable(command);
@@ -433,7 +448,19 @@ if (errorRedirectFile != null) {
 
         Process process = pb.start();
 
-        process.waitFor();
+if (background) {
+
+    System.out.println(
+            "[" + nextJobId + "] "
+                    + process.pid()
+    );
+
+    nextJobId++;
+
+} else {
+
+    process.waitFor();
+}
 
     } catch (Exception e) {
 
