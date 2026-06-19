@@ -81,42 +81,50 @@ public class Main {
         }
     }
 
-    private static String[] parseCommand(String input) {
+   private static String[] parseCommand(String input) {
 
-        List<String> tokens = new ArrayList<>();
+    List<String> tokens = new ArrayList<>();
 
-        StringBuilder current = new StringBuilder();
+    StringBuilder current = new StringBuilder();
 
-        boolean inSingleQuotes = false;
+    boolean inSingleQuotes = false;
+    boolean inDoubleQuotes = false;
 
-        for (int i = 0; i < input.length(); i++) {
+    for (int i = 0; i < input.length(); i++) {
 
-            char c = input.charAt(i);
+        char c = input.charAt(i);
 
-            if (c == '\'') {
-                inSingleQuotes = !inSingleQuotes;
-                continue;
-            }
-
-            if (Character.isWhitespace(c) && !inSingleQuotes) {
-
-                if (current.length() > 0) {
-                    tokens.add(current.toString());
-                    current.setLength(0);
-                }
-
-            } else {
-
-                current.append(c);
-            }
+        if (c == '\'' && !inDoubleQuotes) {
+            inSingleQuotes = !inSingleQuotes;
+            continue;
         }
 
-        if (current.length() > 0) {
-            tokens.add(current.toString());
+        if (c == '"' && !inSingleQuotes) {
+            inDoubleQuotes = !inDoubleQuotes;
+            continue;
         }
 
-        return tokens.toArray(new String[0]);
+        if (Character.isWhitespace(c)
+                && !inSingleQuotes
+                && !inDoubleQuotes) {
+
+            if (current.length() > 0) {
+                tokens.add(current.toString());
+                current.setLength(0);
+            }
+
+        } else {
+
+            current.append(c);
+        }
     }
+
+    if (current.length() > 0) {
+        tokens.add(current.toString());
+    }
+
+    return tokens.toArray(new String[0]);
+}
 
     private static void changeDirectory(String path) {
 
