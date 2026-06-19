@@ -520,7 +520,7 @@ case "jobs":
 
 if (background) {
 
-    int jobId = nextJobId++;
+    int jobId = getNextJobId();
 
 System.out.println(
         "[" + jobId + "] "
@@ -633,5 +633,20 @@ private static void reapCompletedJobs() {
     }
 
     jobs.removeAll(jobsToRemove);
+}
+
+private static int getNextJobId() {
+
+    if (jobs.isEmpty()) {
+        return 1;
+    }
+
+    int maxId = 0;
+
+    for (Job job : jobs) {
+        maxId = Math.max(maxId, job.id);
+    }
+
+    return maxId + 1;
 }
 }
