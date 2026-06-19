@@ -687,36 +687,18 @@ private static void runPipeline(String input) {
                 ProcessBuilder.Redirect.INHERIT
         );
 
-        Process p1 = pb1.start();
+        List<Process> processes =
+                ProcessBuilder.startPipeline(
+                        Arrays.asList(pb1, pb2)
+                );
 
-        pb2.redirectInput(
-                ProcessBuilder.Redirect.PIPE
-        );
+        Process last =
+                processes.get(processes.size() - 1);
 
-        Process p2 = pb2.start();
-
-        Thread t = new Thread(() -> {
-            try {
-
-                p1.getInputStream()
-                        .transferTo(
-                                p2.getOutputStream()
-                        );
-
-                p2.getOutputStream().close();
-
-            } catch (Exception ignored) {
-            }
-        });
-
-        t.start();
-
-        p2.getInputStream()
+        last.getInputStream()
                 .transferTo(System.out);
 
-        p2.waitFor();
-
-        p1.destroy();
+        last.waitFor();
 
     } catch (Exception e) {
 
