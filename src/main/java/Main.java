@@ -679,35 +679,44 @@ private static void runPipeline(String input) {
         pb1.directory(currentDirectory);
         pb2.directory(currentDirectory);
 
+        pb1.redirectError(
+                ProcessBuilder.Redirect.INHERIT
+        );
+
+        pb2.redirectError(
+                ProcessBuilder.Redirect.INHERIT
+        );
+
         Process p1 = pb1.start();
+
+        pb2.redirectInput(
+                ProcessBuilder.Redirect.PIPE
+        );
+
         Process p2 = pb2.start();
 
-        Thread pipeThread =
-                new Thread(() -> {
+        Thread t = new Thread(() -> {
+            try {
 
-                    try {
+                p1.getInputStream()
+                        .transferTo(
+                                p2.getOutputStream()
+                        );
 
-                        p1.getInputStream()
-                                .transferTo(
-                                        p2.getOutputStream()
-                                );
+                p2.getOutputStream().close();
 
-                        p2.getOutputStream().close();
+            } catch (Exception ignored) {
+            }
+        });
 
-                    } catch (Exception ignored) {
-                    }
-                });
-
-        pipeThread.start();
+        t.start();
 
         p2.getInputStream()
                 .transferTo(System.out);
 
-        p2.getErrorStream()
-                .transferTo(System.err);
-
-        p1.waitFor();
         p2.waitFor();
+
+        p1.destroy();
 
     } catch (Exception e) {
 
