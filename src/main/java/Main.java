@@ -3,8 +3,21 @@ import java.io.FileOutputStream;
 import java.io.PrintStream;
 import java.util.*;
 
+private static class Job {
+    int id;
+    Process process;
+    String command;
+
+    Job(int id, Process process, String command) {
+        this.id = id;
+        this.process = process;
+        this.command = command;
+    }
+}
+
 public class Main {
     private static int nextJobId = 1;
+    private static final List<Job> jobs = new ArrayList<>();
 
     private static final Set<String> BUILTINS =
             new HashSet<String>(
@@ -134,6 +147,19 @@ if (errorRedirectFile != null) {
                     break;
 
                     case "jobs":
+
+    for (Job job : jobs) {
+
+        if (job.process.isAlive()) {
+
+            System.out.printf(
+                    "[%d]+  Running                 %s%n",
+                    job.id,
+                    job.command
+            );
+        }
+    }
+
     break;
 
                 case "pwd":
@@ -454,12 +480,20 @@ if (errorRedirectFile != null) {
 
 if (background) {
 
-    System.out.println(
-            "[" + nextJobId + "] "
-                    + process.pid()
-    );
+    int jobId = nextJobId++;
 
-    nextJobId++;
+System.out.println(
+        "[" + jobId + "] "
+                + process.pid()
+);
+
+jobs.add(
+        new Job(
+                jobId,
+                process,
+                String.join(" ", commandParts) + " &"
+        )
+);
 
 } else {
 
