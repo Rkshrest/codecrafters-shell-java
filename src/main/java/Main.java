@@ -35,6 +35,7 @@ public class Main {
 
         while (true) {
 
+            reapCompletedJobs();
             System.out.print("$ ");
 
             String input = scanner.nextLine();
@@ -149,53 +150,29 @@ if (errorRedirectFile != null) {
                     break;
 case "jobs":
 
-    List<Job> jobsToRemove = new ArrayList<>();
+    reapCompletedJobs();
 
-    for (int i = 0; i < jobs.size(); i++) {
+    int n = jobs.size();
+
+    for (int i = 0; i < n; i++) {
 
         Job job = jobs.get(i);
 
         char marker = ' ';
 
-        if (i == jobs.size() - 1) {
+        if (i == n - 1) {
             marker = '+';
-        } else if (i == jobs.size() - 2) {
+        } else if (i == n - 2) {
             marker = '-';
         }
 
-        if (job.process.isAlive()) {
-
-            System.out.printf(
-                    "[%d]%c  Running                 %s%n",
-                    job.id,
-                    marker,
-                    job.command
-            );
-
-        } else {
-
-            String doneCommand = job.command;
-
-            if (doneCommand.endsWith(" &")) {
-                doneCommand =
-                        doneCommand.substring(
-                                0,
-                                doneCommand.length() - 2
-                        );
-            }
-
-            System.out.printf(
-                    "[%d]%c  Done                    %s%n",
-                    job.id,
-                    marker,
-                    doneCommand
-            );
-
-            jobsToRemove.add(job);
-        }
+        System.out.printf(
+                "[%d]%c  Running                 %s%n",
+                job.id,
+                marker,
+                job.command
+        );
     }
-
-    jobs.removeAll(jobsToRemove);
 
     break;
 
@@ -585,5 +562,50 @@ jobs.add(
 
         e.printStackTrace();
     }
+}
+
+private static void reapCompletedJobs() {
+
+    List<Job> jobsToRemove = new ArrayList<>();
+
+    int n = jobs.size();
+
+    for (int i = 0; i < n; i++) {
+
+        Job job = jobs.get(i);
+
+        if (job.process.isAlive()) {
+            continue;
+        }
+
+        char marker = ' ';
+
+        if (i == n - 1) {
+            marker = '+';
+        } else if (i == n - 2) {
+            marker = '-';
+        }
+
+        String doneCommand = job.command;
+
+        if (doneCommand.endsWith(" &")) {
+            doneCommand =
+                    doneCommand.substring(
+                            0,
+                            doneCommand.length() - 2
+                    );
+        }
+
+        System.out.printf(
+                "[%d]%c  Done                    %s%n",
+                job.id,
+                marker,
+                doneCommand
+        );
+
+        jobsToRemove.add(job);
+    }
+
+    jobs.removeAll(jobsToRemove);
 }
 }
