@@ -658,88 +658,30 @@ private static void runPipeline(String input) {
 
     try {
 
-        String[] commands = input.split("\\|", 2);
-
-        String[] left =
-                parseCommand(commands[0].trim());
-
-        String[] right =
-                parseCommand(commands[1].trim());
-
-        boolean leftBuiltin =
-                isBuiltin(left[0]);
-
-        boolean rightBuiltin =
-                isBuiltin(right[0]);
-
-        if (leftBuiltin && !rightBuiltin) {
-
-            String data =
-                    executeBuiltinForPipe(left);
-
-            ProcessBuilder pb =
-                    new ProcessBuilder(
-                            Arrays.asList(right)
-                    );
-
-            pb.directory(currentDirectory);
-
-            Process process =
-                    pb.start();
-
-            process.getOutputStream()
-                    .write(data.getBytes());
-
-            process.getOutputStream()
-                    .close();
-
-            process.getInputStream()
-                    .transferTo(System.out);
-
-            process.waitFor();
-
-            return;
-        }
-
-        if (!leftBuiltin && rightBuiltin) {
-
-            ProcessBuilder pb =
-                    new ProcessBuilder(
-                            Arrays.asList(left)
-                    );
-
-            pb.directory(currentDirectory);
-
-            Process process =
-                    pb.start();
-
-            process.waitFor();
-
-            System.out.print(
-                    executeBuiltinForPipe(right)
-            );
-
-            return;
-        }
-
-        if (leftBuiltin && rightBuiltin) {
-
-            System.out.print(
-                    executeBuiltinForPipe(right)
-            );
-
-            return;
-        }
+        String[] commands =
+                input.split("\\|");
 
         List<ProcessBuilder> builders =
-                Arrays.asList(
-                        new ProcessBuilder(
-                                Arrays.asList(left)
-                        ),
-                        new ProcessBuilder(
-                                Arrays.asList(right)
-                        )
-                );
+                new ArrayList<>();
+
+        for (String cmd : commands) {
+
+            String[] parts =
+                    parseCommand(cmd.trim());
+
+            ProcessBuilder pb =
+                    new ProcessBuilder(
+                            Arrays.asList(parts)
+                    );
+
+            pb.directory(currentDirectory);
+
+            pb.redirectError(
+                    ProcessBuilder.Redirect.INHERIT
+            );
+
+            builders.add(pb);
+        }
 
         List<Process> processes =
                 ProcessBuilder.startPipeline(
@@ -761,7 +703,6 @@ private static void runPipeline(String input) {
         e.printStackTrace();
     }
 }
-
 private static boolean isBuiltin(String cmd) {
     return BUILTINS.contains(cmd);
 }
