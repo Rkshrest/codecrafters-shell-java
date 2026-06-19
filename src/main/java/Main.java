@@ -668,6 +668,43 @@ private static void runPipeline(String input) {
 
             String[] parts =
                     parseCommand(cmd.trim());
+                    if (BUILTINS.contains(parts[0])) {
+
+    if (parts[0].equals("type")) {
+
+        if (parts.length > 1) {
+
+            String target = parts[1];
+
+            if (BUILTINS.contains(target)) {
+                System.out.println(
+                        target + " is a shell builtin"
+                );
+            } else {
+
+                File executable =
+                        findExecutable(target);
+
+                if (executable != null) {
+
+                    System.out.println(
+                            target + " is "
+                                    + executable
+                                    .getAbsolutePath()
+                    );
+
+                } else {
+
+                    System.out.println(
+                            target + ": not found"
+                    );
+                }
+            }
+        }
+    }
+
+    return;
+}
 
             ProcessBuilder pb =
                     new ProcessBuilder(
