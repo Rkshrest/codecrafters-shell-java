@@ -3,7 +3,11 @@ import java.io.FileOutputStream;
 import java.io.PrintStream;
 import java.util.*;
 
-private static class Job {
+
+
+public class Main {
+
+    private static class Job {
     int id;
     Process process;
     String command;
@@ -14,8 +18,6 @@ private static class Job {
         this.command = command;
     }
 }
-
-public class Main {
     private static int nextJobId = 1;
     private static final List<Job> jobs = new ArrayList<>();
 
