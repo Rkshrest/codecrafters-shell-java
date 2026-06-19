@@ -326,22 +326,18 @@ for (int i = 0; i < parts.length - 1; i++) {
 
         pb.directory(currentDirectory);
 
-        if (redirectFile != null) {
+       if (redirectFile != null) {
 
-            pb.redirectOutput(
-                    new File(redirectFile)
-            );
+    pb.redirectOutput(new File(redirectFile));
 
-        } else {
+    pb.redirectError(
+            ProcessBuilder.Redirect.INHERIT
+    );
 
-            pb.inheritIO();
-        }
+} else {
 
-        Process process = pb.start();
-
-        process.waitFor();
-
-    } catch (Exception e) {
+    pb.inheritIO();
+} catch (Exception e) {
 
         e.printStackTrace();
     }
