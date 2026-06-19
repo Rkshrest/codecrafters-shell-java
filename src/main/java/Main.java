@@ -28,34 +28,42 @@ public class Main {
             }
 
             String redirectFile = null;
-            String errorRedirectFile = null;
+String errorRedirectFile = null;
 
             String[] parts = parseCommand(input);
 
             for (int i = 0; i < parts.length - 1; i++) {
 
-                if (parts[i].equals(">") || parts[i].equals("1>")) {
+    if (parts[i].equals(">") || parts[i].equals("1>")) {
 
-                    redirectFile = parts[i + 1];
+        redirectFile = parts[i + 1];
 
-                    String[] newParts = new String[i];
-                    System.arraycopy(parts, 0, newParts, 0, i);
+        String[] newParts = new String[i];
 
-                    parts = newParts;
-                    break;
-                }
+        System.arraycopy(parts, 0, newParts, 0, i);
 
-                if (parts[i].equals("2>")) {
+        parts = newParts;
 
-                    errorRedirectFile = parts[i + 1];
+        break;
+    }
 
-                    String[] newParts = new String[i];
-                    System.arraycopy(parts, 0, newParts, 0, i);
+    if (parts[i].equals("2>")) {
 
-                    parts = newParts;
-                    break;
-                }
-            }
+        errorRedirectFile = parts[i + 1];
+
+        String[] newParts = new String[i];
+
+        System.arraycopy(parts, 0, newParts, 0, i);
+
+        parts = newParts;
+
+        break;
+    }
+}
+
+if (errorRedirectFile != null) {
+    ensureFileExists(errorRedirectFile);
+}
 
             if (parts.length == 0) {
                 continue;
@@ -315,66 +323,79 @@ public class Main {
     }
 
     private static void runExternal(
-            String[] commandParts,
-            String command,
-            String redirectFile,
-            String errorRedirectFile
-    ) {
+        String[] commandParts,
+        String command,
+        String redirectFile,
+        String errorRedirectFile
+) {
 
-        File executable = findExecutable(command);
+    File executable = findExecutable(command);
 
-        if (executable == null) {
+    if (executable == null) {
 
-            System.out.println(
-                    command + ": command not found"
+        System.out.println(
+                command + ": command not found"
+        );
+
+        return;
+    }
+
+    try {
+
+        ProcessBuilder pb =
+                new ProcessBuilder(
+                        Arrays.asList(commandParts)
+                );
+
+        pb.directory(currentDirectory);
+
+        if (redirectFile != null) {
+
+            pb.redirectOutput(
+                    new File(redirectFile)
             );
 
-            return;
+            pb.redirectError(
+                    ProcessBuilder.Redirect.INHERIT
+            );
+
+        } else if (errorRedirectFile != null) {
+
+            pb.redirectError(
+                    new File(errorRedirectFile)
+            );
+
+            pb.redirectOutput(
+                    ProcessBuilder.Redirect.INHERIT
+            );
+
+        } else {
+
+            pb.inheritIO();
         }
 
-        try {
+        Process process = pb.start();
 
-            ProcessBuilder pb =
-                    new ProcessBuilder(
-                            Arrays.asList(commandParts)
-                    );
+        process.waitFor();
 
-            pb.directory(currentDirectory);
+    } catch (Exception e) {
 
-            if (redirectFile != null) {
-
-                pb.redirectOutput(
-                        new File(redirectFile)
-                );
-
-                pb.redirectError(
-                        ProcessBuilder.Redirect.INHERIT
-                );
-
-            } else if (errorRedirectFile != null) {
-
-                pb.redirectError(
-                        new File(errorRedirectFile)
-                );
-
-                pb.redirectOutput(
-                        ProcessBuilder.Redirect.INHERIT
-                );
-
-            } else {
-
-                pb.inheritIO();
-            }
-
-            Process process = pb.start();
-
-            process.waitFor();
-
-        } catch (Exception e) {
-
-            e.printStackTrace();
-        }
+        e.printStackTrace();
     }
+}
+
+    private static void ensureFileExists(String fileName) {
+
+    if (fileName == null) {
+        return;
+    }
+
+    try {
+        new FileOutputStream(fileName, false).close();
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+}
 
     private static void writeOutput(
             String content,
