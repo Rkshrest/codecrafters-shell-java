@@ -1,8 +1,5 @@
 import java.io.File;
-import java.util.Scanner;
-import java.util.Set;
-import java.util.HashSet;
-import java.util.Arrays;
+import java.util.*;
 
 public class Main {
 
@@ -28,17 +25,28 @@ public class Main {
                 continue;
             }
 
-            String[] parts = input.split("\\s+");
+            String[] parts = parseCommand(input);
+
+            if (parts.length == 0) {
+                continue;
+            }
+
             String command = parts[0];
 
             switch (command) {
 
                 case "echo":
-                    if (input.length() > 5) {
-                        System.out.println(input.substring(5));
-                    } else {
-                        System.out.println();
+
+                    for (int i = 1; i < parts.length; i++) {
+
+                        if (i > 1) {
+                            System.out.print(" ");
+                        }
+
+                        System.out.print(parts[i]);
                     }
+
+                    System.out.println();
                     break;
 
                 case "exit":
@@ -52,15 +60,19 @@ public class Main {
                     break;
 
                 case "cd":
+
                     if (parts.length > 1) {
                         changeDirectory(parts[1]);
                     }
+
                     break;
 
                 case "type":
+
                     if (parts.length > 1) {
                         handleType(parts[1]);
                     }
+
                     break;
 
                 default:
@@ -69,57 +81,94 @@ public class Main {
         }
     }
 
-    private static void changeDirectory(String path) {
+    private static String[] parseCommand(String input) {
 
-    File target;
+        List<String> tokens = new ArrayList<>();
 
-    if (path.equals("~")) {
+        StringBuilder current = new StringBuilder();
 
-        String home = System.getenv("HOME");
+        boolean inSingleQuotes = false;
 
-        if (home == null) {
-            System.out.println(
-                    "cd: " + path +
-                    ": No such file or directory"
-            );
-            return;
+        for (int i = 0; i < input.length(); i++) {
+
+            char c = input.charAt(i);
+
+            if (c == '\'') {
+                inSingleQuotes = !inSingleQuotes;
+                continue;
+            }
+
+            if (Character.isWhitespace(c) && !inSingleQuotes) {
+
+                if (current.length() > 0) {
+                    tokens.add(current.toString());
+                    current.setLength(0);
+                }
+
+            } else {
+
+                current.append(c);
+            }
         }
 
-        target = new File(home);
+        if (current.length() > 0) {
+            tokens.add(current.toString());
+        }
 
-    } else if (path.startsWith("/")) {
-
-        target = new File(path);
-
-    } else {
-
-        target = new File(currentDirectory, path);
+        return tokens.toArray(new String[0]);
     }
 
-    try {
+    private static void changeDirectory(String path) {
 
-        target = target.getCanonicalFile();
+        File target;
 
-        if (target.exists() && target.isDirectory()) {
+        if (path.equals("~")) {
 
-            currentDirectory = target;
+            String home = System.getenv("HOME");
+
+            if (home == null) {
+                System.out.println(
+                        "cd: " + path +
+                        ": No such file or directory"
+                );
+                return;
+            }
+
+            target = new File(home);
+
+        } else if (path.startsWith("/")) {
+
+            target = new File(path);
 
         } else {
 
+            target = new File(currentDirectory, path);
+        }
+
+        try {
+
+            target = target.getCanonicalFile();
+
+            if (target.exists() && target.isDirectory()) {
+
+                currentDirectory = target;
+
+            } else {
+
+                System.out.println(
+                        "cd: " + path +
+                        ": No such file or directory"
+                );
+            }
+
+        } catch (Exception e) {
+
             System.out.println(
                     "cd: " + path +
                     ": No such file or directory"
             );
         }
-
-    } catch (Exception e) {
-
-        System.out.println(
-                "cd: " + path +
-                ": No such file or directory"
-        );
     }
-}
 
     private static void handleType(String cmd) {
 
@@ -131,11 +180,14 @@ public class Main {
         File executable = findExecutable(cmd);
 
         if (executable != null) {
+
             System.out.println(
                     cmd + " is " +
                     executable.getAbsolutePath()
             );
+
         } else {
+
             System.out.println(cmd + ": not found");
         }
     }
@@ -178,16 +230,20 @@ public class Main {
         File executable = findExecutable(command);
 
         if (executable == null) {
+
             System.out.println(
                     command + ": command not found"
             );
+
             return;
         }
 
         try {
 
             ProcessBuilder pb =
-                    new ProcessBuilder(commandParts);
+                    new ProcessBuilder(
+                            Arrays.asList(commandParts)
+                    );
 
             pb.directory(currentDirectory);
 
@@ -198,6 +254,7 @@ public class Main {
             process.waitFor();
 
         } catch (Exception e) {
+
             e.printStackTrace();
         }
     }
