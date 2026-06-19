@@ -446,6 +446,10 @@ if (errorRedirectFile != null) {
             pb.inheritIO();
         }
 
+        if (redirectFile == null && errorRedirectFile == null) {
+    pb.inheritIO();
+}
+
         Process process = pb.start();
 
 if (background) {
