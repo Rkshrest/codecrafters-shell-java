@@ -7,7 +7,7 @@ public class Main {
 
     private static final Set<String> BUILTINS =
             new HashSet<String>(
-                    Arrays.asList("echo", "exit", "type", "pwd", "cd")
+                    Arrays.asList("echo", "exit", "type", "pwd", "cd", "jobs")
             );
 
     private static File currentDirectory =
@@ -119,6 +119,9 @@ if (errorRedirectFile != null) {
                 case "exit":
                     System.exit(0);
                     break;
+
+                    case "jobs":
+    break;
 
                 case "pwd":
 
